@@ -1,0 +1,17 @@
+/.lake/
+/build/
+.DS_Store
+*.olean
+*.ilean
+*.trace
+/run.log
+/rebuilt.md
+/fano-trace
+
+# LaTeX build artifacts
+*.aux
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.toc

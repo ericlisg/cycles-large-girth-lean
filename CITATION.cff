@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite both this repository and the paper it verifies."
+title: "Cycles in Bipartite Graphs of Large Girth in Lean"
+type: software
+authors:
+  - family-names: Li
+    given-names: Eric
+    affiliation: Princeton University
+date-released: 2026-12-23
+license: Apache-2.0
+keywords: [lean4, mathlib, formal verification, extremal graph theory, projective planes]
+references:
+  - type: unpublished
+    title: "Cycles in bipartite graphs of large girth: a proof of Conjecture 5 and a counterexample to Conjecture 6 of De Winter, Lazebnik and Verstraëte"
+    authors:
+      - family-names: Li
+        given-names: Eric
+        affiliation: Princeton University
+    year: 2026

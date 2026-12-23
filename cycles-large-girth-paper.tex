@@ -1,0 +1,1794 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{1.5em}
+\allowdisplaybreaks[1]
+
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dist}{\operatorname{dist}}
+
+\title[Cycles in bipartite graphs of large girth]
+{Cycles in bipartite graphs of large girth: a proof of Conjecture 5 and a counterexample to Conjecture~6 of De~Winter, Lazebnik and Verstra\"ete}
+\author{Eric Li}
+\date{23 December 2026}
+\subjclass[2020]{Primary 05C35; Secondary 05C38, 05B25, 94A17}
+\keywords{girth, generalized polygons, Fano subplanes, entropy, formal verification}
+\thanks{Email address: \href{mailto:eric.li@princeton.edu}{eric.li@princeton.edu}.}
+\thanks{All numbered results of this paper have been formally verified in Lean; see Section~\ref{sec:formalisation} and~\cite{LeanCycles}.}
+
+\hypersetup{
+  pdftitle={Cycles in bipartite graphs of large girth: a proof of Conjecture 5 and a counterexample to Conjecture 6 of De Winter, Lazebnik and Verstraete},
+  pdfauthor={Eric Li},
+  pdfkeywords={girth, generalized polygons, Fano subplanes, entropy, formal verification}
+}
+
+\makeatletter
+\def\@setauthors{%
+  \begingroup
+  \def\thanks{\protect\thanks@warning}%
+  \trivlist
+  \centering\footnotesize \@topsep30\p@\relax
+  \advance\@topsep by -\baselineskip
+  \item\relax
+  \author@andify\authors
+  \def\\{\protect\linebreak}%
+  \MakeUppercase{\authors}\par
+  \vspace{0.75em}%
+  {\normalfont\normalsize Princeton University\par}%
+  \endtrivlist
+  \endgroup
+}
+\makeatother
+
+\begin{document}
+
+\begin{abstract}
+We resolve two conjectures of De Winter, Lazebnik and Verstra\"ete
+on counting cycles in bipartite graphs of prescribed girth.
+We prove Conjecture~5 on $10$- and $14$-cycles for $q\ge49$, even
+with unequal part sizes. For $k=4,6$, among bipartite graphs of girth at least $2k$ on
+$2(1+q+\cdots+q^{k-1})$ vertices, the incidence graphs of generalized
+$k$-gons of order $(q,q)$, when they exist, are exactly the maximizers
+of the number of $(2k+2)$-cycles. The proof compares the entropy of
+the first half of a cycle with the number of choices lost at its two ends.
+
+For equal part sizes, Conjecture~6 proposes this characterization
+at every fixed even length at least $2k$, including the case $k=3$.
+We disprove it for $28$-cycles
+in projective planes of arbitrarily large order. Through length $26$
+the cycle counts are polynomials in the order. At length $28$ a
+positive multiple of the number of labelled Fano subplanes must be
+added. This answers a question of Lazebnik, Mellinger and Vega and
+confirms a prediction of Voropaev. The results of this paper have been
+formally verified in Lean.
+\end{abstract}
+
+\maketitle
+
+\section{Two extremal questions}\label{sec:intro}
+
+Suppose that a bipartite graph has as many vertices as the incidence
+graph of a projective plane and contains no $4$-cycle. For which
+lengths must a projective plane have at least as many cycles as the
+graph? Even comparing two planes of the same order raises a question.
+Must they tie?
+
+De Winter, Lazebnik and Verstra\"ete \cite[Conjectures~5 and~6]{DLV}
+asked for exact comparisons of this kind, both for planes and for
+generalized quadrangles and hexagons. We prove the proposed maximum
+and characterize equality for $10$-cycles in girth at least eight
+and $14$-cycles in girth at least twelve. We also find the first
+length at which two projective planes can fail to tie. The two
+arguments are independent. The second begins in
+Section~\ref{sec:patterns}.
+
+\subsection{Ten-cycles and fourteen-cycles}
+
+All graphs are finite and simple. Let $c_L(G)$ count simple cycles of
+length $L$ up to rotation and reversal, with chords allowed. We use
+the graph definition of a generalized $k$-gon of order $(q,q)$
+\cite[p.~2]{DLV}. Its incidence graph is a bipartite $(q+1)$-regular
+graph of girth $2k$ and diameter $k$. We call such a graph a
+\emph{polygon graph} when the parameters are understood.
+To recover the incidence structure, call the vertices on one side
+points and those on the other lines. Each line contains a point by
+regularity, and two distinct points lie on at most one common line,
+since otherwise there would be a $4$-cycle. Thus the two sides form
+a partial plane in the terminology of \cite{DLV}.
+
+For the first question and throughout
+Sections~\ref{sec:paths}--\ref{sec:weighted}, let $k\ge4$ be even
+and $q\ge2$ an integer. Set
+\[
+ h=k-1,\qquad L=2(h+2),\qquad d=q+1,\qquad
+ n=1+q+\dots+q^h,\qquad v=2n.
+\]
+Write $e$ for the number of edges. Counting both orientations and
+all choices of a root gives $C=2L c_L(G)$ rooted oriented cycles.
+
+\begin{theorem}\label{thm:cycles}
+Let $G$ be bipartite on $v$ vertices with girth at least $2k$. Suppose
+that $q\ge49$ and set $\gamma_q=2-94/(q-1)$. Then
+\begin{equation}\label{eq:cycles}
+ 2L c_L(G)
+ \le vd\,q^{h+1}(q-1)^2\left(\frac{e}{nd}\right)^{\gamma_q}
+ \le vd\,q^{h+1}(q-1)^2 .
+\end{equation}
+Equality between the outer terms holds if and only if $G$ is a
+polygon graph of order $(q,q)$.
+\end{theorem}
+
+\begin{corollary}[De Winter, Lazebnik and Verstra\"ete, Conjecture 5]\label{cor:five}
+Let $k\in\{4,6\}$ and $q\ge49$. Let $F$ be the incidence graph of
+a generalized $k$-gon of order $(q,q)$. Every bipartite graph $G$ on
+$2n$ vertices of girth at least $2k$ satisfies
+\[
+ c_{2k+2}(G)\le c_{2k+2}(F).
+\]
+Equality holds exactly when $G$ is the incidence graph of a generalized
+$k$-gon of the same order.
+\end{corollary}
+
+Indeed, each part of $F$ has $n$ vertices, as shown in
+Section~\ref{sec:regular}. Thus $F$ attains the outer bound of
+\eqref{eq:cycles}. The equality case permits different isomorphism
+types. The comparison in \cite[Conjecture~5]{DLV} prescribes $n$
+vertices in each part of $G$.
+
+The threshold in Theorem~\ref{thm:cycles} is uniform in $k$. The power
+$\gamma_q$ is positive throughout the stated range and tends to two.
+For example, once $q\ge95$, a given percentage loss of edges costs
+at least the same percentage of the cycle bound. The bound applies
+even when there is no polygon graph. By the theorem of
+Feit and Higman \cite{FH}, among the even $k\ge4$ only $4$ and $6$
+can give equality for the equal orders considered here.
+
+
+\subsection{The first length that distinguishes projective planes}
+
+In Conjecture~6 the parameters are $k\in\{3,4,6\}$, $t\ge k$ and
+$n=1+q+\cdots+q^{k-1}$. For all sufficiently large $q$ admitting a
+polygon graph $F$ of order $(q,q)$, the conjecture asks for
+\[
+ c_{2t}(G)\le c_{2t}(F)
+\]
+for every bipartite $G$ with $n$ vertices in each part and girth at
+least $2k$, with equality exactly for polygon graphs of that order
+\cite[p.~11]{DLV}. The threshold may depend on $k$ and $t$.
+
+Take $k=3$. The polygon graphs are the incidence graphs of projective
+planes. Write $c_m(\Pi)$ for the count in the incidence graph of
+$\Pi$. Let $f(\Pi)$ count incidence-preserving injections of a fixed
+Fano plane into $\Pi$, with points sent to points and lines to
+lines. We count all labellings. The Fano plane has seven points and
+seven lines, each incident with three members of the other part.
+
+\begin{theorem}[Cycle counts in projective planes]\label{thm:fano}
+There are polynomials $A_3,\ldots,A_{14}\in\Z[X]$ and a positive
+integer $\kappa$ such that every projective plane $\Pi$ of order $q$
+satisfies
+\[
+\begin{aligned}
+ 4t\,c_{2t}(\Pi)&=A_t(q) &&(3\le t\le13),\\
+ 56\,c_{28}(\Pi)&=A_{14}(q)+\kappa f(\Pi).
+\end{aligned}
+\]
+In particular, among planes of the same order the $28$-cycle counts
+have exactly the same ordering and ties as the labelled Fano counts.
+\end{theorem}
+
+\begin{theorem}[Counterexamples to Conjecture 6]\label{thm:six}
+For every integer $j\ge0$ and $q=9^{3^j}$ there is a projective
+plane $\Pi$ of order $q$ such that
+\[
+ c_{28}\big(\mathrm{PG}(2,q)\big)<c_{28}(\Pi).
+\]
+Consequently Conjecture~6 is false for $k=3$ and $t=14$.
+\end{theorem}
+
+Both graphs in Theorem~\ref{thm:six} are eligible competitors.
+Taking the classical plane as the reference violates the inequality.
+Even if the reference could be chosen to have as many cycles as
+possible, the equality clause would require both planes to attain
+one common value. The strict inequality rules this out for unbounded
+$q$ with $k$ and $t$ fixed. Determining the maximum among all eligible
+graphs at this length remains a separate problem.
+
+Lazebnik, Mellinger and Vega \cite[Q2, p.~137]{LMV} asked whether
+planes of the same order always have equal cycle counts. They
+computed the counts through length $12$. Voropaev
+\cite[Sections~10--11]{Vor} reached length $20$ and suggested that counts
+might differ as early as length $28$. He observed that $28$ is the
+minimum length of a closed walk covering all the edges of the Fano
+incidence graph and that planes of order nine can differ in their
+Fano subplanes. The issue is to show that the contribution of such
+a walk to the count of
+\emph{simple} cycles survives all the subtractions needed to enforce
+distinct vertices. Theorem~\ref{thm:fano} does this and shows that
+nothing else can distinguish two planes at that length.
+
+The number $28$ has a simple explanation. In the recursion in
+Section~\ref{sec:patterns} we can count a vertex with at most two
+neighbors by using the plane axioms. If the recursion stops at a
+nonempty graph that can occur in a plane, every vertex has at least
+three neighbors. Such a graph needs at least fourteen vertices.
+Each of these vertices must come from at least two positions of the
+original cycle, since one position can supply only two neighbors.
+
+Taranchuk \cite[p.~16]{Tar} asked whether, for fixed $t$, the count
+is a polynomial in the order. The answer is yes for $3\le t\le13$,
+with rational coefficients after division by $4t$. For $t=14$ there
+is no function of the order alone, even for sufficiently large orders.
+
+
+The distinction is already visible at order nine. The observation in
+\cite[p.~116]{MVV} about equal counts at that order, citing Voropaev,
+applies in the range he computed. It cannot extend to all lengths.
+
+\subsection{The extremal problem in context}
+Fiorini and Lazebnik \cite{FL} characterized the incidence graphs of
+projective planes by maximizing the number of $6$-cycles in balanced
+bipartite graphs of girth at least six at the corresponding orders.
+For $8$-cycles they obtained an upper bound \cite{FL8}. De Winter,
+Lazebnik and Verstra\"ete \cite[Theorem~1]{DLV} proved the corresponding
+extremal characterization for $q^2+q+1\ge157$. Corollary~\ref{cor:five} gives the
+next two cases of counting cycles two edges longer than the prescribed
+girth. They belong to the class of generalized Tur\'an problems. See Gerbner and Palmer \cite[pp.~6--7]{GP}
+for their history and Gerbner, Gy\H ori, Methuku and Vizer \cite{GGMV}
+for related questions on even cycles. For biregular graphs, Dehghan
+and Banihashemi \cite{DB} use spectral information to count cycles in
+this range of lengths. Here the degrees on either side can vary.
+
+The exact comparison fails in general, but its asymptotic form survives.
+In Section~\ref{sec:long} we prove that an $N$-vertex graph of girth
+greater than $2r$ has at most $N^{m/r}$ rooted oriented $m$-cycles
+for $m>2r$. For a bipartite graph the sizes of the
+parts give a stronger bound. Together with a lower bound for
+polygon graphs, it gives an asymptotic comparison at every fixed
+length in \cite[Conjecture~6]{DLV}. To get the exact extremum in Theorem~\ref{thm:cycles} we must also
+account for the choices lost at the ends of a path.
+
+\subsection{Why the exact bound is harder}
+
+A graph of girth at least eight has at most one path of length three
+between any two vertices. Suppose we have traced five consecutive
+edges of a $10$-cycle, starting at $x$ and ending at $y$. Choose a
+second neighbor at each end for the return path. There is at most one
+way to join the chosen neighbors by the three remaining edges, and
+there may be none. If there is also a three-edge
+path from $x$ to $y$, it rules out one more neighbor at each end.
+In a generalized quadrangle these two exclusions occur for every
+such path of length five.
+
+This suggests a difficulty with extremality. A graph with fewer edges
+might have many pairs $x,y$ with no short connection, and hence more
+ways to complete each surviving path. Even when there is a short
+connection, the excluded neighbor might be one that a typical cycle
+would rarely use. We shall bound both effects in terms of the same
+loss of entropy in the first half of a random cycle.
+
+Two counts explain the constant in \eqref{eq:cycles}. In a polygon
+graph there are $vd\,q^{h+1}$ directed paths of length $h+2$ and
+exactly $(q-1)^2$ ways to complete each one. We first obtain an
+identity for the number of these paths in an irregular graph. It tells us how many paths are lost when pairs lack a short
+connection (Section~\ref{sec:paths}).
+
+Next choose a rooted oriented cycle uniformly. The logarithm of the
+cycle count splits into the entropy of its first half and the
+conditional entropy of the return path. Sections~\ref{sec:entropy}
+and~\ref{sec:gaps} show how a loss of entropy on the initial edge is
+amplified over the first half. Sections~\ref{sec:exchange}
+and~\ref{sec:overlap} bound what can be gained on the way back.
+The key is the exchange in Figure~\ref{fig:swap}. It turns a forbidden
+neighbor on one path into a step actually taken on a different path.
+We need a bound linear in the entropy loss, since we must detect even
+a graph with just one edge fewer than the extremal number.
+
+\subsection{Formalisation}\label{sec:formalisation}
+
+Every numbered result of this paper has been formalised in Lean~4 using
+mathlib (both \texttt{v4.33.1}): all five theorems, ten lemmas, two
+propositions and the corollary. The development covers the two arguments in
+full. The first consists of the entropy bound with its equality cases,
+Conjecture~5 for $q\ge49$, and the weighted and asymptotic comparisons.
+The second consists of the extension identity, the cycle count at length
+$28$, and the two planes of each order $9^{3^j}$. The verification is
+unconditional relative to Lean's standard classical foundations: no result
+from the literature is assumed, the final theorems carry no hypotheses
+beyond those stated here, and the development contains no admitted proof and
+no project-defined axiom. In particular
+Corollary~\ref{cor:five} is
+\texttt{GirthCycles.Bounded.comparison\_uniform}, and the refutation of
+Conjecture~6 is the hypothesis-free theorem
+\texttt{Six.not\_conjecture\_six}. Their kernel-reported axioms are exactly
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The numerical value of $\kappa$ in Appendix~\ref{app:kappa} is a separate
+computation outside the formalisation, and no numbered result uses it.
+The source, build instructions, audit procedure and a table matching each
+numbered result to its Lean declarations are available in the accompanying
+repository~\cite{LeanCycles}.
+
+\section{Paths, endpoint pairs and completions}\label{sec:paths}
+
+A walk is \emph{non-returning} if it never immediately reverses an
+edge. Let $P_j$ count directed non-returning walks of length $j$,
+and write
+\[
+ M=P_1=2e,\qquad d_x=\deg_G(x),\qquad w_x=d_x-1 .
+\]
+We count an undirected edge twice in $M$, once in each direction.
+A non-returning walk of length at most $h+2$ is a path. Otherwise a
+minimal repetition gives a cycle of length at most $h+2<2h+2$.
+We call a path \emph{short} if it has length at most $h$. Two distinct
+paths with the same endpoints contain a cycle of length at most the
+sum of their lengths. Hence between any two vertices there is at most
+one short path, even when the length is unspecified.
+
+\subsection{The edge bound}
+We need the equality case of the irregular Moore bound
+\cite{AHL,Hoory}. At the graph orders considered here, Keevash, Sudakov
+and Verstra\"ete \cite[Proposition~3.9]{KSV} give the edge extremum
+and its polygon equality case without prescribing the part sizes.
+We include the argument, using the stationary walk of Ajesh Babu
+and Radhakrishnan \cite{BR}.
+
+\begin{lemma}\label{lem:edges}
+If $q\ge8$ and $G$ has $s\le v$ vertices and girth at least $2h+2$,
+then $M\le sd$. At $s=v$, equality holds precisely for $d$-regular
+graphs. Here and below the graph is bipartite.
+\end{lemma}
+\begin{proof}
+First assume all degrees are at least two, $s>0$ and $M\ge sd$.
+Choose the first directed edge uniformly. At each subsequent step
+choose uniformly among the neighbors other than the previous
+vertex. Every directed edge out of $x$ has $w_x$ possible
+predecessors, each followed by that edge with probability $1/w_x$.
+Consequently every step has the uniform directed-edge law.
+
+Use natural logarithms. The entropy of a random walk is the mean
+of $-\log p$ for the probability $p$ of the walk drawn. Here $p$
+is the product of $1/M$ and the reciprocals of the numbers of
+choices at the later steps. Taking logarithms turns this product
+into a sum. Since a walk of length $j$ takes at most $P_j$ values,
+its entropy is at most $\log P_j$, giving
+\[
+ \log P_j\ge\log M+\frac{j-1}{M}\sum_x d_x\log w_x .
+\]
+Put $J=\sum_x d_x\log(w_x/q)$. The tangent to $t\log((t-1)/q)$
+at $d$ gives $J\ge (d/q)(M-sd)\ge0$. The function is strictly convex
+on $[2,\infty)$, as its second derivative is $(t-2)/(t-1)^2$.
+The inequality $\exp u\ge1+u$ now gives
+\begin{equation}\label{eq:walk}
+ P_j\ge q^{j-1}\big(M+(j-1)J\big).
+\end{equation}
+Ordered pairs from opposite parts number at most $s^2/2$.
+Short-path uniqueness and the fact that $h$ is odd give
+\[
+ \frac{s^2}{2}\ge
+ \sum_{\substack{1\le j\le h\\j\ \mathrm{odd}}} P_j
+ \ge s\sum_{\substack{1\le j\le h\\j\ \mathrm{odd}}} d q^{j-1}
+ =sn.
+\]
+Since $s\le2n$, equality holds throughout. The terms $j=1,3$ in
+\eqref{eq:walk} force $M=sd$ and $J=0$. Strictness in the tangent
+inequality forces $d_x=d$ everywhere.
+
+For general degrees choose a vertex set $U$ maximizing
+$2e(G[U])-d|U|$. The maximum is nonnegative since $U$ may be empty.
+Deleting a vertex from a nonempty maximizer shows that each induced
+degree is at least $d/2$. The preceding argument applied to $G[U]$
+therefore gives maximum zero. If $M=sd$ the full vertex set is
+itself a maximizer, so the same reasoning gives regularity.
+\end{proof}
+
+\subsection{An identity for the first half}
+For the next count, $s$ denotes the number of \emph{nonisolated}
+vertices. Let $\mathcal D$ consist of ordered pairs $(x,y)$ of such
+vertices in opposite parts with no short path between them. Call
+these pairs \emph{missing}.
+
+\begin{lemma}\label{lem:path}
+For a bipartite graph of girth at least $2h+2$ one has
+\begin{equation}\label{eq:path}
+ P_{h+2}+\sum_{(x,y)\in\mathcal D}(w_xw_y-1)
+   =M(e-s+1).
+\end{equation}
+If the graph has at most $v$ vertices and $q\ge8$, the right side
+is at most $M q^{h+1}$.
+\end{lemma}
+
+\begin{proof}
+Fix odd $j\le h$. A path of length $j$ from $x$ to $y$ admits
+$w_xw_y$ non-returning extensions obtained by adding an edge at each
+end. Every path of length $j+2$ arises once, by deleting its end
+edges to find the shorter path. Thus the sum of $w_xw_y-1$ over
+ordered pairs at distance $j$ is $P_{j+2}-P_j$. Summing over the
+odd lengths telescopes to $P_{h+2}-M$.
+
+If the two parts have $s_1,s_2$ nonisolated vertices, their sums of
+$w_x$ are $e-s_1,e-s_2$. Over \emph{all} ordered nonisolated pairs
+in opposite parts the same sum is
+\[
+ 2(e-s_1)(e-s_2)-2s_1s_2=M(e-s).
+\]
+The terms still to be included are exactly those of $\mathcal D$.
+This proves \eqref{eq:path}. Apply Lemma~\ref{lem:edges} after
+deleting isolates to obtain
+\[
+ e-s+1\le s(q-1)/2+1\le n(q-1)+1=q^{h+1}.\qedhere
+\]
+\end{proof}
+
+When every nonisolated vertex has degree at least two, the summands
+in \eqref{eq:path} are nonnegative. The only missing pairs for which
+the summand vanishes have degree two at both ends. This exception
+will reappear in Section~\ref{sec:exchange}.
+
+\subsection{The two excluded neighbors}\label{sec:regular}
+Write a directed path $P$ of length $h+2$ as
+\[
+ x,\ r,\ \ldots,\ t,\ y.
+\]
+The two ordered pairs $(x,y)$ and $(r,t)$ specify $P$, since its
+middle is a short path of length $h$. If $x,y$ have a short
+connection, it has length exactly $h$. Any shorter connection would
+form, together with $P$, a cycle of length less than $2h+2$.
+Write $z,w$ for the neighbors of $x,y$ on that short connection.
+Then $r\ne z$ and $t\ne w$. For instance, deleting a common first
+edge would leave two distinct paths of total length $2h$.
+
+Suppose now that the graph is $d$-regular on $v$ vertices.
+The two parts have equal size. From each vertex the odd lengths
+up to $h$ reach $\sum_{j\ \mathrm{odd},\,j\le h} d q^{j-1}=n$ distinct
+vertices, exhausting the opposite part. Thus every opposite pair has
+a short connection. Two vertices in the same part can be joined in
+at most $h+1$ steps by going first to any neighbor of one of them.
+The endpoints of a non-returning walk of length $h+1$ are at distance
+$h+1$, since a shorter path would contradict the girth bound.
+A path of length $h+2$ and its short connection give a cycle of
+length at most $2h+2$. This proves that both the diameter and the
+girth are exact. Conversely, in a polygon graph the diameter bound
+and parity ensure that every opposite pair is short, so the same
+count from a vertex gives exactly $n$ vertices in each part.
+
+\begin{lemma}\label{lem:regular}
+In a $d$-regular bipartite graph of order $v$ and girth at least $2h+2$, each
+directed path of length $h+2$ has exactly $(q-1)^2$ completions to a
+rooted oriented $L$-cycle. Consequently $C=vd\,q^{h+1}(q-1)^2$.
+\end{lemma}
+\begin{proof}
+Read both halves from $x$ to $y$. The second half must start with a
+neighbor $r'$ of $x$ outside $\{r,z\}$ and end through a neighbor
+$t'$ of $y$ outside $\{t,w\}$. There are $(d-2)^2$ such choices.
+Join $r'$ to $t'$ by the unique short path and append the two end
+edges.
+
+An immediate reversal at the first end could be canceled to give a
+walk from $x$ to $y$ of length at most $h$. Since their distance is
+$h$, the result would be the short path, forcing $t'=w$. A reversal
+at the other end similarly forces $r'=z$. Thus the walk is
+non-returning. Its length must be $h+2$, since a shorter length of
+the same parity would again force the short path.
+
+The two halves form a cyclically non-returning walk. If they shared
+an interior vertex, cutting at two occurrences of it would give
+two non-returning closed walks, each of length at least $2h+2$.
+Their total length is only $2h+4$. Thus the cycle is simple.
+Finally there are $vd$ choices of the first edge and $q$ choices at
+each of the next $h+1$ steps.
+\end{proof}
+
+\section{The cost of completing a path}\label{sec:entropy}
+
+For a regular graph we counted the two halves by multiplication.
+For an irregular graph the number of completions depends on the
+first half. Taking logarithms replaces multiplication by the entropy
+chain rule and weights each first half according to how often it
+occurs on a cycle. This weighting matters. A path that never extends
+to a cycle should have no influence on the average cost of completion.
+
+Assume $C>0$.
+Keep the subgraph induced by the vertices on $L$-cycles, leaving
+all other vertices as isolates. This preserves $C$ and can only
+decrease the right side of the first inequality in \eqref{eq:cycles}.
+Until the last step, degrees and edge counts refer to this reduced
+graph. All $s$ nonisolated vertices have degree at least two. Define
+\[
+ A=vd\,q^{h+1}.
+\]
+By Lemmas~\ref{lem:edges} and \ref{lem:path}, $M\le sd\le vd$
+and $P_{h+2}\le A$.
+
+Choose a rooted oriented $L$-cycle $(X_i)_{i\in\Z/L\Z}$ uniformly.
+Its law is invariant under shifts and reversal. Let $\alpha$ be the law
+of the root $X_0$ and $\beta$ the law of $(X_0,X_1)$. Write
+\[
+ Y=(X_0,\ldots,X_{h+2}),\quad
+ H_j=H(X_0,\ldots,X_j),\qquad \lambda_j=H_j-H_{j-1}\quad (j\ge1).
+\]
+We use $H(Z)=-\sum_z p(z)\log p(z)$ with $0\log0=0$ and average
+conditional entropies over the conditioning variable.
+The chain rule gives $\lambda_j=H(X_j\mid X_0,\ldots,X_{j-1})$.
+By shift invariance and conditioning, the sequence $\lambda_j$
+is nonincreasing.
+
+\subsection{The price of one exclusion}
+In a polygon graph, suppose we know the first edge $xr$ of a cycle.
+A uniform choice among the other $q$ neighbors of $x$ would give
+each one mass $1/q$.
+If learning the rest of the first half rules one of them out, the
+entropy bound drops from $\log q$ to $\log(q-1)$. The next lemma
+gives the corresponding loss for a nonuniform law. It also allows
+the forbidden neighbor to depend on what we learn.
+
+\begin{lemma}\label{lem:avoid}
+Let $Y,Z$ be random variables on a uniform finite sample space and let
+$W$ be determined by $Y$. Write $Q_w$ for the law of $Z$ conditional on $W=w$. Suppose that
+$Z\ne z(Y)$ almost surely. Then $S_0=\E Q_W(z(Y))<1$ and
+\[
+ H(Z\mid Y)\le H(Z\mid W)+\log(1-S_0).
+\]
+We may take $z(Y)$ to be a symbol outside the range of $Z$, of
+conditional probability zero.
+\end{lemma}
+\begin{proof}
+Fix $Y=y$ of positive probability and write $w=W(y)$. The conditional
+law of $Z$ given $y$ is supported on the part of $Q_w$ left after
+deleting $z(y)$. In particular that part has positive mass.
+Normalize it to a probability law. The entropy of the actual
+conditional law is at most its mean negative log likelihood under
+this normalized law, by nonnegativity of relative entropy. Thus
+\[
+ H(Z\mid Y=y)\le
+ \E[-\log Q_w(Z)\mid Y=y]+\log(1-Q_w(z(y))).
+\]
+Average over $y$ and use concavity of $\log$ in the last term.
+\end{proof}
+
+For a directed edge $(x,r)$ of positive probability, put
+\[
+ Q_{xr}(z)=\Prob(X_{-1}=z\mid X_0=x,X_1=r).
+\]
+For a directed edge of zero probability use the uniform law on the
+$w_x$ neighbors of $x$ other than $r$. To the first half $Y$, with
+endpoints $x,y$, associate the first neighbor $z(Y)$ on their short
+connection, or a symbol $\bot$ if the pair is missing. Give $\bot$
+mass zero in every $Q_{xr}$. Our main quantity is
+\begin{equation}\label{eq:S}
+ S=\E Q_{X_0 X_1}\big(z(Y)\big).
+\end{equation}
+The edge $(X_0,X_1)$ records the neighbor already used. Thus $S$
+measures the additional exclusion that is only visible when we
+know the other endpoint of $Y$.
+
+The actual incoming neighbor $X_{-1}$ cannot equal $z(Y)$ by
+Section~\ref{sec:regular}. Since $H(X_{-1}\mid X_0,X_1)=\lambda_2$,
+Lemma~\ref{lem:avoid} gives
+\[
+ H(X_{-1}\mid Y)\le\lambda_2+\log(1-S).
+\]
+The same bound holds for $X_{h+3}$ by reversing $Y$. Once the two
+new vertices are known, the remaining $h$ edges are forced by
+short-path uniqueness. Conditional subadditivity yields
+\begin{equation}\label{eq:completion}
+ \log C\le H_{h+2}+2\lambda_2+2\log(1-S).
+\end{equation}
+
+\subsection{Which losses have to be controlled?}
+There are $v$ possible initial vertices, at most $vd$ directed
+edges, and at most $A$ first halves. Define the associated entropy
+deficits by
+\[
+ a=\log v-H_0,\qquad b=\log(vd)-H_1,\qquad D=\log A-H_{h+2}.
+\]
+All three are nonnegative, and $b\ge\log(vd/M)$. Put
+\[
+ u=\lambda_2-\log q,\qquad T=D-2u.
+\]
+In a polygon graph the second step has $q$ equally likely choices.
+At a vertex of higher degree there may be more choices. The issue is
+whether this local advantage can raise the average conditional
+entropy above $\log q$. We will see in Section~\ref{sec:gaps} that
+$u\le0$. The factor two in $T$ accounts for the two ends of the path.
+Subtracting the logarithm of the regular count from
+\eqref{eq:completion} gives
+\begin{equation}\label{eq:master}
+ \log\frac{C}{A(q-1)^2}
+ \le -T+2\log\frac{1-S}{1-1/q}
+ \le -T+\frac{2(1-qS)}{q-1}.
+\end{equation}
+The last inequality is $\log t\le t-1$. In a polygon graph we have
+$S=1/q$ and $T=0$. In general the only possible gain in this bound
+comes from $S<1/q$, provided that $T\ge0$.
+
+It remains to compare the two terms on the right. First we show that
+$T$ controls all three deficits. Then we show that $1-qS$ is at most
+a linear combination of those deficits. A bound involving their square
+roots would be insufficient when the deficits tend to zero.
+
+\section{Entropy along short paths}\label{sec:gaps}
+
+Two observations will force $u\le0$. If the second step has
+unusually high entropy, the first step must also have high entropy,
+since immediate reversal is forbidden. On the other hand, too much
+entropy at each step would require more distinct endpoint pairs
+than the graph has. To make the second observation precise we
+count short paths of all odd lengths together. We need to charge the same entropy
+$\lambda_2$ at every step after the first. A segment of a random
+cycle need not have this property. Its earlier vertices may tell us
+something about the next choice, even when we know the current edge.
+Instead we compare each choice with the weights of all possible
+continuations of that edge.
+
+\begin{lemma}\label{lem:gaps}
+In the setting of Section~\ref{sec:entropy}, for $q\ge8$ and $h\ge3$ odd,
+\begin{equation}\label{eq:gaps}
+ u\le0,\qquad D\ge2a-2u,\qquad D\ge2b .
+\end{equation}
+\end{lemma}
+\begin{proof}
+\emph{The walk cannot immediately retrace its first edge.}
+Let $Q_x$ be the conditional law of $X_1$ given $X_0=x$.
+By reversal it is also the law of $X_{-1}$ given $X_0=x$. Put
+$\rho=\E Q_{X_0}(X_1)$. Apply Lemma~\ref{lem:avoid} to $Z=X_{-1}$ with the
+information $(X_0,X_1)$, the coarser information $X_0$ and the
+excluded value $X_1$. This gives
+\[
+ \lambda_2\le\lambda_1+\log(1-\rho).
+\]
+On the other hand, averaging $\log(dQ_{X_0}(X_1))\le dQ_{X_0}(X_1)-1$
+gives $1-d\rho\le\lambda_1-\log d=a-b$.
+The tangent to $\log(1-\rho)$ at $\rho=1/d$ now yields
+\[
+ u\le a-b+\frac{1-d\rho}{q}\le\frac dq(a-b).
+\]
+
+\emph{Counting short continuations with endpoint weights.}
+Give a path ending at $z$ weight
+$\alpha(z)$. For an edge $(x,y)$ let $F_t(x,y)$ be the total weight
+of its non-returning continuations by $t$ steps. Thus
+\[
+ F_0(x,y)=\alpha(y),\qquad
+ F_{t+1}(x,y)=\sum_{z\in N(y)\setminus\{x\}} F_t(y,z).
+\]
+Given $(X_0,X_1)=(x,y)$, compare the conditional law of $X_2$ with
+the law that assigns mass $F_t(y,z)/F_{t+1}(x,y)$ to each allowed
+neighbor $z$.
+When the transition to $z$ occurs on a cycle, continuing along that
+cycle gives a term of positive weight. This justifies the division
+and the logarithms below. The nonnegativity of relative entropy gives
+\[
+ \lambda_2\le \E\log F_{t+1}(X_0,X_1)-\E\log F_t(X_1,X_2).
+\]
+The two edges have the same distribution. Summing this inequality
+for $0\le t<j-1$ and using $\E\log\alpha(X_1)=-H_0$ gives
+\begin{equation}\label{eq:potential}
+ \E\log F_{j-1}(X_0,X_1)\ge (j-1)\lambda_2-H_0 .
+\end{equation}
+
+\emph{Adding the distance classes.}
+For odd $1\le j\le h$ put
+\[
+ R_j=\sum_{\dist(x,z)=j}2\alpha(x)\alpha(z),\qquad
+ \omega_j=\frac{d q^{j-1}}n ,
+\]
+where pairs are ordered. Expanding the recursion counts each pair
+at distance $j$ exactly once by short-path uniqueness. Thus
+\[
+ \sum_x\sum_{y\in N(x)}2\alpha(x)F_{j-1}(x,y)=R_j.
+\]
+Compare the law of $(X_0,X_1)$ with the summands divided by $R_j$,
+which is positive by the existence of a cycle. Both marginals of
+the actual edge have law $\alpha$. Relative entropy and
+\eqref{eq:potential} give
+\[
+ \begin{aligned}
+ H_1 &\le \log R_j-\log 2+H_0-\E\log F_{j-1}(X_0,X_1)\\
+     &\le \log R_j-\log 2+2H_0-(j-1)\lambda_2 .
+ \end{aligned}
+\]
+Equivalently, $2a-b+(j-1)u\le\log(R_j/\omega_j)$.
+
+Each part has $\alpha$-mass $1/2$ since the cycle alternates and the
+root is uniform. Odd distances give disjoint subsets of the ordered
+pairs from opposite parts. Hence $\sum_j R_j\le1$. Also
+$\sum_j\omega_j=1$ by the geometric sum for $n$. Multiply the last
+entropy inequality by $\omega_j$ and sum over these odd lengths.
+The right side is at most $\sum_j(R_j-\omega_j)\le0$, so
+\[
+ 2a\le b-\sum_j\omega_j(j-1)u
+       \le b+(h-1)\max\{-u,0\}.
+\]
+If $u>0$ this forces $2a\le b$. Since $b\ge0$, the first step of
+the proof gives $u\le(d/q)(a-b)\le0$, a contradiction.
+
+Finally the chain rule and monotonicity of the conditional entropies
+give $H_{h+2}\le H_1+(h+1)\lambda_2$. Consequently
+\[
+ D\ge b-(h+1)u\ge 2a-2u.
+\]
+For the last estimate, $u\le0$ gives $u\le(q/d)u\le a-b$.
+Thus $a-u\ge b$, so the preceding bound on $D$ gives $D\ge2b$.
+\end{proof}
+
+\section{Exchanging the opposite pairs}\label{sec:exchange}
+
+Our remaining task is to keep the average exclusion probability
+$S$ close to $1/q$ when the entropy deficit $D$ is small.
+The difficulty is that the excluded neighbor is defined by a short
+path, whereas $Q_{xr}$ describes steps on long cycles. A symmetry
+of paths will let us compare them.
+
+The first half $Y$ has law $p$ on the set $\cP$ of all directed
+paths of length $h+2$. Paths that never occur as first halves have
+probability zero. Let $\cM$ consist of those $P\in\cP$ whose endpoints
+have a short connection. In the notation of Section~\ref{sec:regular}
+a path in $\cM$ has two short paths associated to it. One is its
+middle, from $r$ to $t$. The other joins $x$ to $y$. Exchange their
+roles by setting
+\begin{equation}\label{eq:swap}
+ \Phi\big((x,y),(r,t)\big)=\big((r,t),(x,y)\big).
+\end{equation}
+In other words, start at $r$, go to $x$, follow the short connection
+from $x$ to $y$, and finish at $t$. Since $r\ne z$ and $t\ne w$,
+this is a non-returning path of length $h+2$. Its endpoints have the
+original middle as their short connection. Thus $\Phi$ is an
+involution on $\cM$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=1.00cm,thick]
+\foreach \offset in {0,4.4}{
+ \begin{scope}[shift={(\offset,0)}]
+ \foreach \x/\lab in {0/x,1/z,2/w,3/y}{
+    \fill (\x,1.0) circle (1.65pt) node[above=2pt] {$\lab$};
+ }
+ \foreach \x/\lab in {0/r,1/u,2/v',3/t}{
+    \fill (\x,0) circle (1.65pt) node[below=2pt] {$\lab$};
+ }
+ \end{scope}
+}
+\draw[densely dashed] (0,1) -- (3,1);
+\draw[densely dashed] (4.4,0) -- (7.4,0);
+\draw (0,1) -- (0,0) -- (3,0) -- (3,1);
+\draw (4.4,0) -- (4.4,1) -- (7.4,1) -- (7.4,0);
+\foreach \x in {0,1,2}{
+ \draw[->] (\x+0.22,0) -- (\x+0.62,0);
+ \draw[->] (\x+4.62,1) -- (\x+5.02,1);
+}
+\draw[->] (0,.78) -- (0,.38);
+\draw[->] (3,.22) -- (3,.62);
+\draw[->] (4.4,.22) -- (4.4,.62);
+\draw[->] (7.4,.78) -- (7.4,.38);
+\node at (3.70,.50) {$\longleftrightarrow$};
+\node at (1.50,-.86) {$P$};
+\node at (5.90,-.86) {$\Phi P$};
+\end{tikzpicture}
+\caption{The exchange for $h=3$. The solid path has length five.
+The dashed path is the unique short connection of its endpoints.
+At left, the first step of the second half cannot be $xz$.
+At right, $rxz$ is the beginning of the exchanged path.}
+\label{fig:swap}
+\end{figure}
+
+An important distinction is that $\Phi P$ always exists for
+$P\in\cM$, even if $\Phi P$ has no completion to a cycle. Thus
+$p(P)$ can be positive while $p(\Phi P)$ vanishes. We estimate the
+total effect of changing the path in this way. We use the squared Hellinger
+distance without the factor $1/2$,
+\[
+ \cH(f,g)=\sum_i(\sqrt{f(i)}-\sqrt{g(i)})^2,
+\]
+for nonnegative measures on a finite set. Passing to the image under
+any map can only decrease $\cH$, by Cauchy--Schwarz on each fiber.
+We shall use the weighted triangle estimate
+\begin{equation}\label{eq:triangle}
+ \cH(f,g)\le\tfrac54\cH(f,r)+5\cH(r,g),
+\end{equation}
+which follows by squaring the sum of the two differences of square
+roots and using $(u+v)^2\le5u^2/4+5v^2$.
+If $f$ is a probability and
+$g(i)>0$ whenever $f(i)>0$, then
+\begin{equation}\label{eq:hell}
+ \cH(f,g)+1-\|g\|_1
+ \le\sum_{i:f(i)>0} f(i)\log\frac{f(i)}{g(i)}.
+\end{equation}
+This follows from $-\log t\ge 2(1-\sqrt t)$ with $t=g(i)/f(i)$.
+Using a reference measure of mass less than one lets us keep track
+of the missing paths.
+
+\subsection{The cost of exchanging paths}
+Let $\mathcal B$ be the set of paths whose endpoints $(x,y)$ are
+missing and satisfy $w_xw_y\ge2$. Put $B=p(\mathcal B)$ and write
+\[
+ X=\sum_{P\in\cM}\big(\sqrt{p(P)}-\sqrt{p(\Phi P)}\big)^2.
+\]
+\begin{lemma}\label{lem:swap}
+One has $X+2B\le14D$.
+\end{lemma}
+\begin{proof}
+Give every path in $\cP$ the same mass $1/A$, and call the resulting
+measure $R$. It has mass $P_{h+2}/A\le1$. Since $H(Y)=H_{h+2}$,
+\eqref{eq:hell} reads
+\[
+ \cH(p,R)+1-\|R\|_1\le D .
+\]
+For a set $\mathcal A$ of paths let $\cH_{\mathcal A}$ denote its
+contribution to $\cH(p,R)$. On $\cM$ the measure $R$ is invariant
+under $\Phi$. Inserting $\sqrt{R(P)}$ between the two square roots
+in $X$ and summing gives $X\le4\cH_{\cM}$.
+
+For a missing pair counted in $B$, the neighbors $r,t$ determine the
+path, so there are at most $d_xd_y$ paths with this pair of endpoints.
+Since $w_x,w_y\ge1$ and $w_xw_y\ge2$,
+\[
+ d_xd_y\le 2(w_xw_y+1)\le6(w_xw_y-1).
+\]
+By \eqref{eq:path} the $R$-mass of $\mathcal B$ is therefore at most
+$6(Mq^{h+1}-P_{h+2})/A\le6(1-\|R\|_1)$. To pass to $p$, use
+\[
+ p\le7(\sqrt p-\sqrt R)^2+\tfrac76 R ,
+\]
+which follows by expanding $(6\sqrt p-7\sqrt R)^2\ge0$. Thus
+$B\le7\cH_{\mathcal B}+7(1-\|R\|_1)$. The two sets $\cM$ and
+$\mathcal B$ are disjoint, so
+\[
+ X+2B\le4\cH_{\cM}+14\cH_{\mathcal B}+14(1-\|R\|_1)\le14D.\qedhere
+\]
+\end{proof}
+
+\subsection{The exceptional degree}
+The path identity assigns zero to a missing pair with $w_xw_y=1$.
+Such a path starts at a vertex of degree two. We can detect this
+degree by comparing how often a vertex would occur under two
+different reference measures.
+
+Recall that $\alpha$ is the law of the root. Set
+\[
+ U(x)=\frac1v,\qquad V(x)=\frac{d_x}{vd},\qquad
+ \ell=\cH(\alpha,V).
+\]
+The first law samples a uniform vertex. The second measure gives
+each vertex the total mass of its outgoing edges when each directed
+edge gets mass $1/(vd)$. Its total mass is at most one.
+By \eqref{eq:hell}, $\cH(\alpha,U)\le a$. We keep $\ell$ in the
+estimate because the same quantity will enter with the opposite
+sign in Section~\ref{sec:overlap}.
+
+From here to the end of Section~\ref{sec:overlap} assume $q\ge49$.
+At every vertex of degree two, $25V(x)\le U(x)$. Suppressing $x$,
+we have
+\[
+ 4\sqrt\alpha\le5(\sqrt\alpha-\sqrt V)-(\sqrt\alpha-\sqrt U).
+\]
+The right side is nonnegative. Squaring and using
+$(5u-v)^2\le6(5u^2+v^2)$ bounds $\alpha$ by
+$2(\sqrt\alpha-\sqrt V)^2+\tfrac25(\sqrt\alpha-\sqrt U)^2$.
+Summing over these vertices gives
+\begin{equation}\label{eq:low}
+ \Prob(d_{X_0}=2)\le2\ell+\tfrac25a .
+\end{equation}
+
+\subsection{From paths to neighbors}
+Read the first three vertices of the right-hand path in
+Figure~\ref{fig:swap}. They are $r,x,z$, so the forbidden $z$ on
+the left has become an ordinary second step on the right.
+We reverse the first two entries when reading the exchanged path
+so that both records start with $x$. For $P=(x,r,P_2,\ldots,t,y)$ put
+\[
+ J(P)=(x,r,z(P)),\qquad I(P)=(r,x,P_2).
+\]
+Let $\nu$ and $\mu$ be the laws of $J(Y)$ and $I(Y)$, respectively.
+By shift invariance and reversal, $\mu$ is also the law of
+$(X_0,X_1,X_{-1})$, so $\mu(x,r,z)=\beta(x,r)Q_{xr}(z)$ on directed
+edges. Figure~\ref{fig:swap} illustrates the key identity
+\[
+ J(P)=I(\Phi P)\qquad(P\in\cM).
+\]
+In comparing $J(Y)$ and $I(Y)$, keep an extra coordinate recording
+whether $Y\in\cM$. On $\cM$ the contribution to the squared distance
+is at most $X$, by applying $I$ to the two path measures in
+Lemma~\ref{lem:swap}. On the complement it is at most the sum of
+their masses, hence at most $2(B+2\ell+2a/5)$ by \eqref{eq:low}.
+Dropping the extra coordinate gives
+\begin{equation}\label{eq:exchange}
+ \cH(\nu,\mu)\le14D+4\ell+\tfrac45a .
+\end{equation}
+
+\section{The probability of the excluded neighbor}\label{sec:overlap}
+
+We have compared the law $\nu$ of the forbidden triple with the
+law $\mu$ of a triple on the cycle. The quantity we need is
+$S=\sum_{x,r,z}\nu(x,r,z)Q_{xr}(z)$, with $Q_{xr}(\bot)=0$.
+To see why the comparison helps, suppose for a moment that
+$\nu=\mu$ and that every degree is $q+1$. Then
+\[
+ S=\sum_{x,r}\beta(x,r)\sum_z Q_{xr}(z)^2\ge 1/q.
+\]
+Indeed, the inner sum is the probability that two independent
+choices from $Q_{xr}$ agree. It is smallest when the $q$ choices
+are equally likely.
+
+In general we must allow for varying degrees and for the error in
+replacing $\nu$ by $\mu$. Passing to total variation would take a
+square root of the error in \eqref{eq:exchange}. We will use the
+overlap of the square roots directly.
+
+\begin{lemma}\label{lem:price}
+The probability in \eqref{eq:S} satisfies
+\[
+ qS\ge1-\tfrac{35}{2}D-5b-7a .
+\]
+\end{lemma}
+\begin{proof}
+We shall change the edge marginal of $\mu$ while keeping the
+conditional law $Q_{xr}$. The aim is to make the sum over possible
+neighbors depend only on the total degree. Give the directed edge
+$(x,r)$ mass $K(x,r)=1/(v d_x)$. This amounts
+to choosing a uniform vertex, discarding it if isolated, and taking
+a uniform incident edge otherwise. Put
+$\widetilde\mu(x,r,z)=K(x,r)Q_{xr}(z)$. All edge measures here are
+zero on nonedges. The total mass of $\widetilde\mu$ is $s/v$, which
+is at least $1-a$ since $H_0\le\log s$ and $\log(s/v)\le s/v-1$.
+
+The reason for using $K$ is the cancellation
+\[
+ K(x,r)V(x)=\frac{1}{v^2d}
+\]
+on every directed edge. Apply \eqref{eq:hell} first to $\beta,K$
+and then to $\alpha,V$. Both reference measures have mass at most
+one. Since the first marginal of $\beta$ is $\alpha$, addition gives
+\begin{equation}\label{eq:joint}
+ \begin{aligned}
+ \cH(\beta,K)+\ell
+ &\le -H_1-H_0-\E\log\big(K(X_0,X_1)V(X_0)\big)\\
+ &=\log(vd)-H_1+\log v-H_0=a+b .
+ \end{aligned}
+\end{equation}
+Extending $\beta$ and $K$ by the same conditional law $Q_{xr}$
+preserves their squared distance. Hence
+$\cH(\mu,\widetilde\mu)\le a+b-\ell$. The coefficients in
+\eqref{eq:triangle} were chosen so that the two occurrences of
+$\ell$ now cancel. By \eqref{eq:exchange},
+\begin{equation}\label{eq:near}
+ \begin{aligned}
+ \cH(\nu,\widetilde\mu)
+ &\le\tfrac54\big(14D+4\ell+\tfrac45 a\big)+5(a+b-\ell)\\
+ &=\tfrac{35}{2}D+5b+6a .
+ \end{aligned}
+\end{equation}
+
+For each directed edge $(x,r)$ and neighbor $z\ne r$ of $x$, use
+\[
+ 2\sqrt{\nu(x,r,z)K(x,r)Q_{xr}(z)}
+ \le q\,\nu(x,r,z)Q_{xr}(z)+\frac{K(x,r)}q.
+\]
+This is where weighting the edges out of $x$ by $1/d_x$ pays off.
+There are $w_x$ possible $z$ for each such edge, so the sum of the
+last numerators is
+\[
+ \sum_{(x,r)}w_x K(x,r)=\frac{M-s}{v}\le q
+\]
+by $M\le sd$. Outside these triples $\widetilde\mu$ vanishes. Summing
+and expanding the squares on the left side of \eqref{eq:near}
+therefore gives
+\[
+ 1+\|\widetilde\mu\|_1-\cH(\nu,\widetilde\mu)\le qS+1 .
+\]
+Insert the mass bound and \eqref{eq:near}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cycles}]
+Lemmas~\ref{lem:gaps} and \ref{lem:price} give
+\[
+ T\ge D,\qquad
+ 1-qS\le\tfrac{35}{2}D+5b+7a
+       \le \left(\tfrac{35}{2}+\tfrac52+\tfrac72\right)D
+       =\tfrac{47}{2}D .
+\]
+Thus the extra completions due to a missing or seldom used neighbor
+cost at most $47/(q-1)$ of the entropy deficit. For $q\ge49$ this
+fraction is less than one. Substituting into \eqref{eq:master} and
+using $D\ge2b$ yields
+\[
+ \log\frac{C}{A(q-1)^2}
+ \le -\left(1-\frac{47}{q-1}\right)D
+ \le -\gamma_q b
+ \le \gamma_q\log\frac{M}{vd}.
+\]
+Exponentiate and restore the discarded edges. Since $\gamma_q>0$
+and $M/(vd)=e/(nd)$, this proves the first inequality. If $C=0$
+it is immediate. Lemma~\ref{lem:edges} gives the second inequality.
+Equality between the outer terms forces $e=nd$ in the original graph,
+so it is regular. Section~\ref{sec:regular} and Lemma~\ref{lem:regular}
+identify the equality cases and prove the converse.
+\end{proof}
+
+\section{A weighted bound for smaller orders}\label{sec:weighted}
+
+The path identity also gives a bound for $q\ge11$ without the entropy
+argument. Here the graph may have fewer than $v$ vertices. The price
+is that each cycle receives a weight depending on the degrees of two
+opposite vertices.
+
+Use degrees in the original graph. For each rooted oriented $L$-cycle
+$f$ put $x=f(0)$, $y=f(h+2)$ and $a_f=\sqrt{w_xw_y}$. Denote by $f^+$
+the same oriented cycle rooted one step later. For $t\ge1$ set
+\[
+ W(t)=
+ \begin{cases}
+ 4,&2t\le q+1,\\
+ \big((q-1)/(t-1)\big)^2,&2t>q+1 .
+ \end{cases}
+\]
+The weight is one at $t=q$. Its second branch compensates for the
+number of completions when the short connection exists.
+
+\begin{theorem}\label{thm:weighted}
+Let $q\ge11$ and let $G$ be bipartite with at most $v$ vertices and
+girth at least $2h+2$. Then
+\begin{equation}\label{eq:weighted}
+ \sum_f W(a_f)\le 2e\,q^{h+1}(q-1)^2 .
+\end{equation}
+The same bound holds for $2L c_L(G)$ if either
+\begin{enumerate}
+\item $a_f a_{f^+}\le q^2$ for every rooted oriented $L$-cycle, or
+\item $\sum_f\min\{a_f,(3q-1)/2\}\le 2L c_L(G)q$.
+\end{enumerate}
+Condition~1 holds in particular if $w_x w_y\le q^2$ on every edge
+$xy$. Under either condition, at order $v$ equality in
+$2L c_L(G)\le vd\,q^{h+1}(q-1)^2$ characterizes polygon graphs.
+\end{theorem}
+\begin{proof}
+As before retain only edges induced by vertices on $L$-cycles.
+The function $W$ is nonincreasing, so this can only increase the
+left side of \eqref{eq:weighted} and decrease its right side.
+
+Fix a first half with endpoints $x,y$ and put $t=\sqrt{w_xw_y}$.
+There are at most $t^2$ possible second halves, since it suffices to
+specify their end neighbors. When $x,y$ are joined by a short path
+there are at most
+\[
+ (w_x-1)(w_y-1)\le(t-1)^2
+\]
+possibilities. Their total weight is then at most $(q-1)^2$.
+
+For a missing pair we still have this weight bound if $t\le5$, since
+$4t^2\le100\le(q-1)^2$. For all $t\ge1$ we have $W(t)t^2\le(q+1)^2$.
+Indeed, this is immediate on the first branch, and $t/(t-1)$
+decreases on the second. The possible excess over $(q-1)^2$ per first
+half is therefore at most $4q$. When $m=w_xw_y>25$, the total excess
+over all first halves with these endpoints is at most
+\[
+ 4q d_xd_y\le8q(m+1)\le\frac{26q}{3}(m-1)\le(q-1)^2(m-1).
+\]
+The first inequality uses $(w_x-1)(w_y-1)\ge0$ and the last uses
+$q\ge11$. Thus the excess is covered by the sum in \eqref{eq:path}
+multiplied by $(q-1)^2$. This proves \eqref{eq:weighted}.
+
+Return to the original graph. If $t,t'\ge1$ and $tt'\le q^2$,
+then $W(t)+W(t')\ge2$. This is immediate if one weight equals four.
+Otherwise use $(t-1)(t'-1)\le(\sqrt{tt'}-1)^2\le(q-1)^2$ to see
+that the product of the weights is at least one. Summing over the
+permutation $f\mapsto f^+$ proves the assertion under condition~1.
+The edge condition implies it by multiplying the bounds on two
+opposite edges and taking square roots.
+
+For condition~2 the required pointwise inequality is
+\[
+ (q-1)W(t)\ge q-1+2\big(q-\min\{t,(3q-1)/2\}\big).
+\]
+On the second branch this follows from the tangent to the weight at
+$q$ and nonnegativity. On the first branch use $t\ge1$. Sum over
+$f$. The equality statement follows from Lemmas~\ref{lem:edges}
+and~\ref{lem:regular} and the characterization in
+Section~\ref{sec:regular}.
+\end{proof}
+
+\section{Cycles of any length}\label{sec:long}
+
+How far can one get by using short-path uniqueness alone? We now
+allow arbitrary orders and cycle lengths, and drop the assumption
+of bipartiteness in the first bound. Write $C_m$ for the number of
+rooted oriented simple cycles of length $m$.
+
+\begin{proposition}\label{prop:long}
+Let $r\ge1$ and $m>2r$ be integers. If a graph on $N$ vertices
+has girth greater than $2r$, then
+\[
+ C_m^r\le N^m.
+\]
+If the graph is bipartite, then $2^{m-r}C_m^r\le N^m$, regardless
+of the sizes $N_1,N_2$ of the two parts. More precisely,
+\[
+ C_m^{2r}\le 2^{2r}(N_1N_2)^m .
+\]
+\end{proposition}
+
+For even $m$, Solymosi and Wong \cite[p.~2 of the preprint]{SW}
+observed the upper order $N^{m/r}$ when all degrees are of order
+$N^{1/r}$. Their Theorem~2 gives a lower bound of the same order for
+families of girth greater than $2r$ with at least $cN^{1+1/r}$ edges,
+for fixed $r\ge2$, even $m>2r$ and $c>0$. Gerbner, Gy\H ori, Methuku
+and Vizer \cite[Remark~1]{GGMV} obtained the upper order for arbitrary
+degrees when $r+1$ divides $m$, by fixing equally spaced edges.
+See also \cite[pp.~26--27]{GP}. Proposition~\ref{prop:long}
+removes this divisibility requirement. When $r=2$, Gerbner and
+Palmer \cite[Theorem~11]{GPcycles} already give the upper order
+for all $m\ge5$ under the weaker assumption of $C_4$-freeness.
+
+\begin{proof}
+Suppose $C_m>0$ and choose a rooted oriented $m$-cycle uniformly.
+As in Section~\ref{sec:entropy}, let $H_j$ be the entropy of its
+first $j+1$ vertices $X_0,\ldots,X_j$. Any path of length $r$ is
+determined by its endpoints. Applied first to the initial $r$ edges
+and then to the closing $r$ edges, this gives
+\[
+ H_r=H(X_0,X_r),\qquad H_{m-r}=\log C_m .
+\]
+The increments of $H_j$ are nonincreasing, so their average over
+the first $m-r$ steps is at most their average over the first $r$.
+Thus
+\[
+ r(\log C_m-H_0)\le (m-r)(H_r-H_0).
+\]
+Both $H_0$ and $H_r-H_0=H(X_r\mid X_0)$ are at most $\log N$.
+This proves the first bound.
+
+If the graph is bipartite with part sizes $N_1,N_2$, the part of
+$X_r$ is determined by the part of $X_0$ and the parity of $r$.
+The uniform root visits each part with probability $1/2$.
+Writing $B=\tfrac12(\log N_1+\log N_2)$, we get
+\[
+ H(X_r\mid X_0)\le B,\qquad H_0\le\log 2+B .
+\]
+The second inequality first specifies the part and then the vertex.
+Consequently $r\log C_m\le r\log 2+mB$. This gives the product
+bound. Now use $N_1N_2\le(N/2)^2$ to obtain the stated bound in terms
+of $N$.
+\end{proof}
+
+
+\subsection{Comparison with a polygon at every fixed length}
+
+We now allow $k$ to be odd as well. The next result compares the
+counts in Conjecture~6 of \cite{DLV} up to a factor that tends to one.
+It applies in particular to quadrangles and hexagons.
+
+\begin{theorem}\label{thm:all}
+Let $k\ge3$, let $m\ge2k$ be even and let $q>m$ be an integer.
+Put $n=1+q+\cdots+q^{k-1}$. Let $F$ be the incidence graph of a
+generalized $k$-gon of order $(q,q)$ and let $G$ be any bipartite
+graph on $2n$ vertices of girth at least $2k$. Then
+\[
+ C_m(G)\le 2(q+1)^m,\qquad C_m(F)\ge 2(q-m)^m.
+\]
+In particular
+\begin{equation}\label{eq:ratioall}
+ C_m(G)\le\left(\frac{q+1}{q-m}\right)^m C_m(F).
+\end{equation}
+For fixed $m$ the factor tends to one as $q$ tends to infinity.
+\end{theorem}
+
+For projective planes and fixed even $m\ge8$, Voropaev
+\cite[Proposition~7]{Vor} and Taranchuk \cite[Theorem~1]{Tar}
+give sharper estimates for the cycle count in $F$. Taranchuk also gives the
+asymptotic extremum over bipartite $C_4$-free graphs
+\cite[Theorem~2]{Tar}.
+
+\begin{proof}
+Take $r=k-1$ in Proposition~\ref{prop:long}. Since $n\le(q+1)^r$
+by the binomial theorem, the proposition gives $C_m(G)^r\le 2^r n^m$, proving the
+upper bound.
+
+For the lower bound, start at a vertex $x$ of $F$. We will construct
+a path of length $m-k$ whose last vertex is at distance $k$ from $x$.
+At any vertex $y$ with $0<\dist(x,y)<k$, exactly one neighbor is
+closer to $x$, by uniqueness of short paths. Every other neighbor
+is one step farther away by bipartiteness. At distance $k$ every
+step must instead decrease the distance, by the diameter bound.
+
+
+At each step avoid the vertices already used and avoid the unique
+inward step whenever the distance is strictly between zero and $k$.
+There are at most $m$ previously visited vertices and at most one
+extra forbidden neighbor, leaving at least $q-m$ choices.
+The distance first grows to $k$ and then alternates between $k$ and
+$k-1$. Since $m-k\ge k$ and $m-2k$ is even, we finish at a vertex
+$y$ at distance $k$.
+
+Every neighbor of $y$ starts a unique path of length $k$ from $y$
+back to $x$. These $q+1$ paths have disjoint interiors. Indeed, a
+common internal vertex would have two different paths back to $y$
+of length less than $k$. Hence each internal vertex of the path already
+traced spoils at most one way to close it. At least $q-m$ closings
+remain. Each resulting rooted oriented cycle recovers the path
+and its closing step.
+
+It remains to count choices of the root. In each part of $F$ there
+are at least $q^{k-1}$ vertices. To see
+this, count the $(q+1)q^{k-2}$ paths of length $k-1$ from a vertex
+in the appropriate part. Their endpoints are distinct. We have proved
+\[
+ C_m(F)\ge |V(F)|(q-m)^{m-k+1}
+          \ge2q^{k-1}(q-m)^{m-k+1}\ge2(q-m)^m.
+\]
+This proves \eqref{eq:ratioall}. The base of the power equals
+$1+(m+1)/(q-m)$, giving the asserted limit.
+\end{proof}
+
+At $m=2k+2$, Theorem~\ref{thm:cycles} for even $k$ removes the factor
+in \eqref{eq:ratioall}. At $k=3$ and $m=28$ it is impossible to
+replace that factor by one for every choice of the reference plane.
+We turn to the reason.
+
+\section{When the plane first affects the count}\label{sec:patterns}
+
+We now prove Theorem~\ref{thm:fano}. Fix a projective plane $\Pi$ of
+order $q$. Each point lies on $q+1$ lines, each line contains $q+1$
+points, and two distinct objects of the same kind have exactly one
+common neighbor. In the graph description for $k=3$, uniqueness comes
+from the absence of $4$-cycles and existence from diameter three.
+Counting from a point out to distance two gives
+$1+(q+1)q=q^2+q+1$ points, and dually the same number of lines.
+
+The proof starts by allowing one vertex of a cycle to coincide with
+a previously placed vertex. If the two neighbors of the vertex are
+already placed, there is just one way to insert it, namely their
+common neighbor. We lose this choice precisely when that common
+neighbor is already in use. To count the losses we have to count
+embeddings of smaller graphs in which two vertices have been
+identified. After an identification, a vertex may have more than
+two neighbors. The first question is how far the procedure can go
+before every vertex has at least three.
+
+\subsection{An extension identity}
+
+A \emph{pattern} $H$ is a finite simple bipartite graph with its two
+parts designated as points and lines. Denote by $N_\Pi(H)$ the number
+of injective maps that respect the parts and carry edges to
+incidences. Additional incidences are allowed. The vertices of $H$
+are distinguishable, so there is no division by automorphisms.
+
+Choose a vertex $a$ of degree $r\le2$. For each other vertex $b$ in
+the same part let $H_{a=b}$ denote the pattern obtained by identifying
+$a$ with $b$ and suppressing duplicate edges. Put
+\[
+ s_0(q)=q^2+q+1,\qquad s_1(q)=q+1,\qquad s_2(q)=1.
+\]
+Then
+\begin{equation}\label{eq:delete}
+ N_\Pi(H)=s_r(q)N_\Pi(H-a)-\sum_b N_\Pi(H_{a=b}).
+\end{equation}
+Indeed, first embed $H-a$. Before we enforce injectivity at $a$,
+there are $s_r(q)$ choices for its image. Each forbidden choice is
+the image of a unique $b$, since all the other images are distinct.
+For a fixed $b$ the embeddings giving that collision are exactly the
+embeddings of $H_{a=b}$. This proves the identity.
+
+For example, in an alternating cycle let $a$ be a line vertex between
+two point vertices. Deleting $a$ leaves a path with point endpoints.
+The join of the two endpoints closes that path unless the join is
+one of its line vertices. The term for $b$ in \eqref{eq:delete}
+counts exactly the paths for which $b$ is that join. The formula
+continues to work if $b$ was already next to one of the endpoints.
+
+The idea of eliminating objects with at most two constraints also
+appears in Glynn's method for counting arcs \cite{Glynn,Kaplan}.
+Here points and lines play interchangeable roles. We keep track of
+how many original vertices each identification has used. This will
+both limit the possible terminal patterns and determine the sign
+with which they occur.
+
+\subsection{The smallest pattern at which deletion can stop}
+
+\begin{lemma}\label{lem:fourteen}
+A nonempty simple bipartite graph without $4$-cycles and with minimum
+degree at least three has at least fourteen vertices. With fourteen
+vertices it is the incidence graph of the Fano plane, respecting
+the specified parts.
+\end{lemma}
+\begin{proof}
+Call the vertices points and lines. Through a point $o$ pass at
+least three lines, each containing at least two other points. No two
+of these lines have another point in common. There are therefore at
+least seven points and, by duality, at least seven lines.
+
+At equality the count is exact at every point and every line.
+Every degree is three, every two points have a join and every two
+lines meet. To see explicitly which triples occur, label the lines
+through point $0$ by their triples $012$, $034$, $056$. Join each
+of $1,2$ to each of $3,4$. The four joins avoid $0$ and are
+distinct. For instance, a line containing both $1$ and $2$ would
+be $012$, which contains neither $3$ nor $4$.
+
+Each join meets $056$ at $5$ or $6$. Arrange the answers in a
+two-by-two array with rows indexed by $1,2$ and columns by $3,4$.
+No two entries in a row can agree, since the two joins would meet
+twice. The same holds for each column. On naming the first entry
+$5$, the array is forced to be
+$\bigl(\begin{smallmatrix}5&6\\6&5\end{smallmatrix}\bigr)$.
+We obtain the seven triples
+\begin{equation}\label{eq:blocks}
+ 012,\quad034,\quad056,\quad135,\quad146,\quad236,\quad245 .
+\end{equation}
+These specify the Fano plane. In particular, any pattern at equality
+has exactly $f(\Pi)$ embeddings into $\Pi$, by fixing one labelling
+as in \eqref{eq:blocks} and composing with it.
+\end{proof}
+
+\subsection{Why the subtractions do not cancel}\label{sec:signs}
+
+Give each vertex $x$ a positive integer weight $w(x)$ with
+$\deg_H(x)\le2w(x)$. Denote the sum of the weights by $W$.
+In a cycle every vertex can start with weight one. When we delete
+$a$ its weight disappears. When we identify $a$ with $b$ we add
+their weights. The degree bound remains valid, since the new
+neighbor set is the union of the old ones and no other degree
+increases.
+
+If no deletion is possible in a nonempty pattern, then every weight
+is at least two. Thus a pattern starting with $W\le28$ can stop
+with at most fourteen vertices. By Lemma~\ref{lem:fourteen}, the
+only such pattern that can embed is the Fano graph, and it uses
+all $28$ units of weight. In particular, a branch of the calculation
+leading to that graph cannot have used a deletion. Every step on
+that branch carries a minus sign in \eqref{eq:delete}. Starting
+from a $28$-cycle, every branch that reaches the Fano graph makes
+exactly $28-14=14$ identifications. Its sign is therefore positive.
+
+To prove that a branch really reaches the Fano graph, we use a map
+that need not be injective. For such a map its \emph{image graph}
+consists of the vertices hit and the edges actually traversed.
+Additional incidences of the ambient plane are ignored.
+
+\begin{proposition}\label{prop:coef}
+Suppose $W\le28$ and write $v_H=|V(H)|$. There are a polynomial
+$A_H\in\Z[X]$ and an integer $b_H\ge0$, independent of $\Pi$, such
+that
+\begin{equation}\label{eq:coef}
+ N_\Pi(H)=A_H(q)+(-1)^{v_H} b_H f(\Pi).
+\end{equation}
+If $W<28$, then $b_H=0$. If $H$ admits a part-preserving
+homomorphism to the incidence graph of some plane whose image graph
+is nonempty and has minimum degree at least three, then $b_H>0$.
+\end{proposition}
+
+\begin{proof}
+Induct on $v_H$. The empty pattern has one embedding and coefficient
+zero. Suppose first that all degrees are at least three. We have
+$v_H\le14$. If $H$ contains a $4$-cycle it has no embeddings, so
+both terms can be taken to be zero. Nor can there be a homomorphism
+as in the last assertion. Its image would have at least fourteen
+vertices by Lemma~\ref{lem:fourteen}, forcing the map to be
+injective. If $H$ contains no $4$-cycle, the same lemma gives
+$v_H=14$, $W=28$ and $N_\Pi(H)=f(\Pi)$. We may take $b_H=1$.
+
+Otherwise choose $a$ of degree at most two. The deletion term has
+weight less than $28$ and hence is polynomial by induction.
+Every identified pattern has $v_H-1$ vertices, so the minus sign in
+\eqref{eq:delete} puts all its Fano contributions under the common
+sign $(-1)^{v_H}$. Explicitly, we can take
+\[
+ A_H=s_r A_{H-a}-\sum_b A_{H_{a=b}},\qquad
+ b_H=\sum_b b_{H_{a=b}}.
+\]
+The second sum is nonnegative, and all its terms vanish if $W<28$.
+
+Finally suppose a homomorphism as in the statement exists. If $a$
+were the only preimage of its image vertex, then at most two edges
+of the image graph could meet there. Hence another vertex $b$ has
+the same image. It lies in the same part as $a$, and the map factors
+through $H_{a=b}$ with exactly the same image graph. The corresponding
+summand in $b_H$ is positive by induction.
+\end{proof}
+
+\subsection{A walk that certifies strict positivity}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fano}]
+Take the cycle on positions $0,1,\ldots,2t-1$ with unit weights.
+There are two ways to designate its alternating parts, according as
+position zero is a point or a line. The sum of the two embedding
+counts is $4t\,c_{2t}(\Pi)$, since a simple cycle has $2t$ possible
+roots and two directions. For $t\le13$ both coefficients vanish by
+Proposition~\ref{prop:coef}. For $t=14$ they have positive sign and
+it suffices to make one of them nonzero.
+
+Use cyclic labels on the Fano plane so that the points on $\ell_j$
+are $p_j,p_{j+1},p_{j+3}$, with subscripts modulo seven. For example,
+in \eqref{eq:blocks} take the point labels in the order
+$(0,1,3,2,5,6,4)$ and the line labels in the order
+$(0,3,5,6,2,4,1)$, numbering the displayed triples from zero.
+Write down the pair $p_j,\ell_j$ for each successive entry $j$ of
+\[
+ 0,1,2,3,4,5,6,\qquad 0,3,6,2,5,1,4
+\]
+and return to $p_0$. In the first half we leave $\ell_j$ for
+$p_{j+1}$, and in the second half for $p_{j+3}$. Both halves use
+$p_j\ell_j$ for every $j$. The walk thus uses every Fano incidence,
+and its image graph has degree three at every vertex.
+
+The walk repeats vertices. Its purpose is to force a positive
+coefficient in the recursion for injective maps. By
+Proposition~\ref{prop:coef} it does so for the designation in which
+position zero is a point. Adding the two formulas gives the asserted
+positive integer $\kappa$. Subtracting the formulas for two planes
+of the same order proves the comparison and the equality statement.
+\end{proof}
+
+
+With the labelling convention of Theorem~\ref{thm:fano}, the separate
+enumeration in Appendix~\ref{app:kappa} gives $\kappa=68\,344$.
+It counts, up to the $168$ automorphisms of the Fano plane, the closed
+walks of length $28$ that traverse all $21$ edges of its incidence
+graph. Only positivity is needed below.
+
+\section{Two planes of the same order}\label{sec:planes}
+
+Theorem~\ref{thm:fano} reduces the problem to finding an unbounded
+sequence of orders at which one plane contains a Fano subplane and
+another contains none. The contrast at order nine is classical
+\cite{Killgrove,Vor}. Fano subplanes of odd-order planes have been
+studied by Neumann \cite{Neumann}, Rahilly \cite{Rahilly} and
+Johnson \cite{Johnson}, among others. We give coordinates so that
+one can see which single incidence changes on the seven points and
+why the construction persists as the order grows.
+
+\subsection{The obstruction in the classical plane}
+
+\begin{lemma}\label{lem:classical}
+A projective plane over a finite field of characteristic different
+from two has no Fano subplane.
+\end{lemma}
+\begin{proof}
+Suppose the configuration \eqref{eq:blocks} occurs. No line in that
+list can contain a fourth listed point. Every pair already occurs
+on a listed line, so an extra incidence would give two lines through
+a pair of points.
+
+Take homogeneous representatives $u_j$ of the points, and use
+linear equations $A,B,C$ for the lines $135,034,012$, respectively.
+These are the sides of the triangle on $0,1,3$. Evaluating their
+left sides gives vectors $v_j=(A(u_j),B(u_j),C(u_j))$ with
+\[
+ \begin{aligned}
+ v_0&=(u,0,0),&v_1&=(0,v,0),&v_3&=(0,0,w),\\
+ v_2&=(a,b,0),&v_4&=(c,0,d),&v_5&=(0,e,f),\\
+ v_6&=(x,y,z).
+ \end{aligned}
+\]
+All letters in this display are nonzero, by the absence of extra
+incidences. Collinear points have dependent representatives, and
+applying a linear map preserves dependence. The determinants for
+$056$, $146$ and $236$ therefore give
+\[
+ ez=yf,\qquad cz=xd,\qquad ay=xb.
+\]
+They imply $(aed)z=ad(yf)=df(ay)=df(xb)=bf(cz)$, so $aed=cbf$.
+The remaining line $245$ gives $aed+cbf=0$, contradicting
+$2aed\ne0$.
+\end{proof}
+
+\subsection{Changing the nonsquare slopes}
+
+We use an Andr\'e plane \cite{Andre,MW}. Start with the field of
+nine elements, obtained by adjoining $i$ with $i^2=-1$ to
+$\mathbb F_3$. Over any finite field of characteristic three,
+$x\mapsto x^3-x$ takes $0$ and $1$ to the same value. Choose $a$
+outside its image. The cubic $X^3-X-a$ has no root, so it is
+irreducible. Adjoining a root cubes the size of the field. Repeating
+this construction $j$ times gives a field $K$ of order $q=9^{3^j}$
+containing the same $i$. We have $q\equiv9\pmod{16}$, since cubing
+preserves that residue.
+
+On the affine points of $K^2$ keep the vertical lines, and use
+the following lines for the other directions. In each formula $b$ is the intercept.
+\begin{equation}\label{eq:twist}
+ y=A_m(x)+b,\qquad
+ A_m(x)=
+ \begin{cases}
+ mx,&m\text{ a square in }K\text{, including }0,\\
+ mx^3,&m\text{ a nonsquare}.
+ \end{cases}
+\end{equation}
+For a fixed $m$ let $b$ run over $K$. The classical
+plane would use $mx$ for every slope.
+
+\begin{lemma}\label{lem:construction}
+The projective completion of \eqref{eq:twist} is a projective
+plane of order $q$ containing a Fano subplane.
+\end{lemma}
+\begin{proof}
+First check that the lines form an affine plane. Each $A_m$ is
+additive, by the characteristic. For fixed $x\ne0$, dividing
+$A_m(x)$ by $x$ leaves square slopes unchanged and multiplies
+nonsquare slopes by the nonzero square $x^2$. Thus $m\mapsto A_m(x)$
+permutes $K$. Given two points with different first coordinates,
+subtract their equations. The resulting equation
+$A_m(x_1-x_2)=y_1-y_2$ determines $m$, and then $b$ is forced.
+Points with the same first coordinate lie on a vertical.
+
+For $m\ne n$ the additive map $A_m-A_n$ has trivial kernel by the
+same permutation property. It is therefore bijective, so two lines
+of different slopes meet once. A vertical meets every nonvertical
+line once. Within each parallel class there is exactly one line
+through a given affine point. Add a point at infinity for each of
+the $q+1$ classes and one line containing those new points. Two
+parallel lines now meet at the point of their class. The affine
+points and the points at infinity each lie on $q+1$ lines, and
+every line has $q+1$ points.
+
+We need the slopes $-1$ and $i$ to keep their old lines, while
+$1+i$ changes. Indeed $i^2=-1$ and $(1-i)^2=i$. On the other hand
+$(1+i)^2=-i$ and $(1+i)^4=-1$. A square root $u$ of $1+i$ would
+satisfy $u^8=-1$ and $u^{16}=1$. Since $q-1\equiv8\pmod{16}$, this
+would give $u^{q-1}=-1$, which is impossible.
+
+\begin{samepage}
+Let $V_\infty$ be the point of the vertical class. Take the seven
+points
+\[
+ \begin{aligned}
+ P_0&=(0,0),& P_1&=V_\infty,&P_2&=(0,1),\\
+ P_3&=(1,1+i),&P_4&=(i,1-i),&P_5&=(1,0),&P_6&=(i,0).
+ \end{aligned}
+\]
+The following table lists their incidences, using subscripts as
+point names.
+\[
+ \begin{array}{c|ccccccc}
+ \text{triple}&012&034&056&135&146&236&245\\ \hline
+ \text{line}&x=0&y=(1+i)x^3&y=0&x=1&x=i&y=ix+1&y=1-x
+ \end{array}
+\]
+\end{samepage}%
+The crucial entry is $P_4$ on the line through $P_0$ and $P_3$.
+Its new ordinate there is $(1+i)i^3=(1+i)(-i)=1-i$. The ordinary
+line would give $(1+i)i=i-1$. The other six lines are unchanged.
+All seven points and all seven lines are distinct since
+$i\notin\{0,1,-1\}$. This realizes exactly \eqref{eq:blocks}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:six}]
+Over the same field $K$ take the classical plane and the plane
+$\Pi$ of Lemma~\ref{lem:construction}. Their labelled Fano counts
+are zero and strictly positive, respectively, by
+Lemmas~\ref{lem:classical} and~\ref{lem:construction}.
+The polynomial terms in Theorem~\ref{thm:fano} cancel, leaving
+\[
+ 56\big(c_{28}(\Pi)-c_{28}(\mathrm{PG}(2,q))\big)=\kappa f(\Pi)>0.
+\]
+Both incidence graphs have $q^2+q+1$ vertices in each part and girth
+six. Since the orders $9^{3^j}$ are unbounded, no threshold in
+Conjecture~6 can exclude these examples.
+\end{proof}
+
+
+\appendix
+\section{The coefficient of the labelled Fano count}\label{app:kappa}
+
+Let $H$ be the incidence graph of a fixed Fano plane. Let $W$ count
+closed walks of length $28$ in $H$ that traverse every edge at least once.
+A walk is a sequence of $28$ vertices with the closing edge understood.
+Both starting parts are allowed. We evaluate the coefficient in
+Theorem~\ref{thm:fano} as
+\[
+ \kappa=\frac{W}{168}=\frac{11\,481\,792}{168}=68\,344.
+\]
+
+\subsection{Why covering walks count the coefficient}
+In the recursion \eqref{eq:delete}, fix a rule for choosing the next vertex of
+degree at most two. A branch ending in a Fano graph uses fourteen
+identifications and no deletion, by Section~\ref{sec:signs}. Its sign is
+positive. Composing the quotient map with any part-preserving isomorphism
+from this terminal graph to $H$ gives a covering walk.
+
+Conversely, fix a covering walk. The starting vertex determines
+the designation of the two parts. Each vertex of $H$ occurs at least
+twice, since one visit can traverse only two of its three incident
+edges. There are $28$ positions, so each vertex occurs exactly twice.
+At every step the chosen vertex of degree at most two must have
+a partner with the same image, since the image still contains all
+three incident edges. This partner is unique, and identifying it
+preserves the image. At termination there are at most fourteen
+vertices by the weight bound and at least fourteen by surjectivity.
+The resulting map is an isomorphism. Thus the walk determines both
+the branch and its final labelling.
+
+There are $168$ possible labellings per branch. In the model with
+points the nonzero vectors of $\mathbb F_2^3$, the third point on
+a line is the sum of the first two. A point permutation preserving
+lines therefore extends by zero to an invertible linear map, and
+conversely. The images of a basis can be chosen in $7\cdot6\cdot4$
+ways. Lines are then determined. This accounts for the divisor $168$.
+The factor $56$ in Theorem~\ref{thm:fano} is already on the cycle side
+of the identity.
+
+\subsection{Two enumerations}
+Both programs use exact integer arithmetic and are included in the
+repository~\cite{LeanCycles}.
+
+\emph{First count.}
+Each vertex has four incident traversals, so the edges used twice
+form a perfect matching. For each matching, \texttt{matchings.py}
+starts at point zero and counts completions recursively, recording
+the current vertex and the remaining edge multiplicities. Each
+available neighbor gives one choice, even on a doubled edge.
+An empty remainder contributes one exactly at the starting vertex.
+There are $24$ matchings and $34\,172$ walks per matching at this root.
+Each vertex occurs twice in every walk, so cyclic shifts give equal
+counts at all roots. Hence $W=14\cdot24\cdot34\,172$.
+
+\emph{Second count.}
+For $S\subseteq E(H)$ let $B_S$ be the point--line incidence matrix
+with only the edges in $S$ retained. The diagonal of $(B_SB_S^\top)^{14}$
+counts closed walks starting at points. The trace is the same for
+line starts by cyclic invariance. Inclusion--exclusion gives
+\[
+ W=2\sum_{S\subseteq E(H)}(-1)^{21-|S|}
+             \operatorname{tr}\big((B_SB_S^\top)^{14}\big).
+\]
+The program \texttt{trace.cpp} sums all $2^{21}$ terms. A single term
+has magnitude at most $14\cdot3^{28}<2^{49}$. The absolute sum is
+less than $2^{70}$, so a signed $128$-bit accumulator suffices.
+
+\section*{Acknowledgements}
+
+The author orchestrated large language models, including ChatGPT from
+OpenAI and Claude from Anthropic, to resolve the problems and to formalise
+the proofs in Lean~\cite{LeanCycles}. The author takes responsibility for the mathematical
+correctness of the paper.
+
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{4pt}
+\bibitem{AHL}
+N.~Alon, S.~Hoory and N.~Linial,
+The Moore bound for irregular graphs,
+\emph{Graphs Combin.} \textbf{18} (2002), 53--57.
+\doi{10.1007/s003730200002}.
+\bibitem{BR}
+S.~Ajesh Babu and J.~Radhakrishnan,
+An entropy based proof of the Moore bound for irregular graphs,
+\arx{1011.1058} (2010).
+\bibitem{Andre}
+J.~Andr\'e,
+\"Uber nicht-Desarguessche Ebenen mit transitiver Translationsgruppe,
+\emph{Math. Z.} \textbf{60} (1954), 156--186.
+\doi{10.1007/BF01187370}.
+\bibitem{DB}
+A.~Dehghan and A.~H.~Banihashemi,
+On computing the multiplicity of cycles in bipartite graphs using
+the degree distribution and the spectrum of the graph,
+\emph{IEEE Trans. Inform. Theory} \textbf{65} (2019), 3778--3789.
+\doi{10.1109/TIT.2019.2895356}.
+\bibitem{DLV}
+S.~De Winter, F.~Lazebnik and J.~Verstra\"ete,
+An extremal characterization of projective planes,
+\emph{Electron. J. Combin.} \textbf{15} (2008), R143.
+\doi{10.37236/867}.
+\bibitem{FH}
+W.~Feit and G.~Higman,
+The nonexistence of certain generalized polygons,
+\emph{J. Algebra} \textbf{1} (1964), 114--131.
+\doi{10.1016/0021-8693(64)90028-6}.
+\bibitem{FL8}
+G.~Fiorini and F.~Lazebnik,
+On a bound for the maximum number of $C_8$'s in a $4$-cycle free bipartite graph,
+\emph{Congr. Numer.} \textbf{99} (1994), 191--197.
+\bibitem{FL}
+G.~Fiorini and F.~Lazebnik,
+An extremal characterization of the incidence graphs of projective planes,
+\emph{Acta Appl. Math.} \textbf{52} (1998), 257--260.
+\doi{10.1023/A:1005987814905}.
+\bibitem{GGMV}
+D.~Gerbner, E.~Gy\H ori, A.~Methuku and M.~Vizer,
+Generalized Tur\'an problems for even cycles,
+\emph{J. Combin. Theory Ser. B} \textbf{145} (2020), 169--213.
+\doi{10.1016/j.jctb.2020.05.005}.
+\bibitem{GPcycles}
+D.~Gerbner and C.~Palmer,
+Counting copies of a fixed subgraph in $F$-free graphs,
+\emph{European J. Combin.} \textbf{82} (2019), 103001.
+\doi{10.1016/j.ejc.2019.103001}.
+\bibitem{GP}
+D.~Gerbner and C.~Palmer,
+Survey of generalized Tur\'an problems---counting subgraphs,
+\emph{Electron. J. Combin.} (2026), Dynamic Survey DS27.
+\doi{10.37236/14563}.
+\bibitem{Glynn}
+D.~G.~Glynn,
+Rings of geometries II,
+\emph{J. Combin. Theory Ser. A} \textbf{49} (1988), 26--66.
+\doi{10.1016/0097-3165(88)90027-1}.
+\bibitem{Hoory}
+S.~Hoory,
+The size of bipartite graphs with a given girth,
+\emph{J. Combin. Theory Ser. B} \textbf{86} (2002), 215--220.
+\doi{10.1006/jctb.2002.2123}.
+\bibitem{Johnson}
+N.~L.~Johnson,
+Fano configurations in translation planes of large dimension,
+\emph{Note Mat.} \textbf{27} (2007), no.~1, 21--38.
+\bibitem{Kaplan}
+N.~Kaplan, S.~Kimport, R.~Lawrence, L.~Peilen and M.~Weinreich,
+Counting arcs in projective planes via Glynn's algorithm,
+\emph{J. Geom.} \textbf{108} (2017), 1013--1029.
+\doi{10.1007/s00022-017-0391-1}.
+\bibitem{KSV}
+P.~Keevash, B.~Sudakov and J.~Verstra\"ete,
+On a conjecture of Erd\H os and Simonovits: even cycles,
+\emph{Combinatorica} \textbf{33} (2013), 699--732.
+\doi{10.1007/s00493-013-2863-8}.
+\bibitem{Killgrove}
+R.~B.~Killgrove, Completions of quadrangles in projective planes II,
+\emph{Canad. J. Math.} \textbf{17} (1965), 155--165.
+\doi{10.4153/CJM-1965-015-5}.
+\bibitem{LMV}
+F.~Lazebnik, K.~E.~Mellinger and O.~Vega,
+On the number of $k$-gons in finite projective planes,
+\emph{Note Mat.} \textbf{29} (2009), suppl.~1, 135--152.
+\doi{10.1285/i15900932v29n1supplp135}.
+\bibitem{LeanCycles}
+E.~Li,
+\emph{A Lean~4 formalisation of ``Cycles in bipartite graphs of large girth''},
+GitHub repository, 2026,
+\href{https://github.com/ericlisg/cycles-large-girth-lean}{\nolinkurl{github.com/ericlisg/cycles-large-girth-lean}}.
+\bibitem{MVV}
+K.~Mellinger, R.~Vaughn and O.~Vega, Graphs embedded into finite
+projective planes, \emph{Contrib. Discrete Math.} \textbf{10} (2015),
+no.~1, 113--125. \doi{10.11575/cdm.v10i1.62186}.
+\bibitem{MW}
+G.~E.~Moorhouse and J.~Williford,
+Embedding finite partial linear spaces in finite translation nets,
+\emph{J. Geom.} \textbf{91} (2009), 73--83.
+\doi{10.1007/s00022-008-2066-4}.
+\bibitem{Neumann}
+H.~Neumann, On some finite non-Desarguesian planes,
+\emph{Arch. Math.} \textbf{6} (1954), 36--40.
+\doi{10.1007/BF01899210}.
+\bibitem{Rahilly}
+A.~J.~Rahilly,
+The existence of Fano subplanes in generalized Hall planes,
+\emph{J. Austral. Math. Soc.} \textbf{16} (1973), 234--238.
+\doi{10.1017/S1446788700014282}.
+\bibitem{SW}
+J.~Solymosi and C.~Wong,
+Cycles in graphs of fixed girth with large size,
+\emph{European J. Combin.} \textbf{62} (2017), 124--131.
+\doi{10.1016/j.ejc.2016.12.001}.
+\arx{1603.03526}.
+\bibitem{Tar}
+V.~Taranchuk, On the number of $k$-gons in finite projective planes,
+\arx{2103.12255} (2021).
+\bibitem{Vor}
+A.~N.~Voropaev, Counting $k$-gons in finite projective planes,
+\emph{Sib. Elektron. Mat. Izv.} \textbf{10} (2013), 241--270
+(in Russian). \href{https://www.mathnet.ru/eng/semr411}{MathNet semr411}.
+\end{thebibliography}
+\end{document}

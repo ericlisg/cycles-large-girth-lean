@@ -1,0 +1,54 @@
+name = "cycles_large_girth"
+version = "1.0.0"
+defaultTargets = ["CyclesLargeGirth"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.33.1"
+
+# The modules live flat in `lean/`, listed here in dependency order.
+[[lean_lib]]
+name = "CyclesLargeGirth"
+srcDir = "lean"
+roots = [
+  "CycleCore",
+  "BoundedCycles",
+  "OppositePaths",
+  "FullGirth",
+  "AllGirth",
+  "CycleComparison",
+  "PolygonOrder",
+  "CycleBounds",
+  "IncidenceBridge",
+  "MarkovWeight",
+  "EdgeReference",
+  "SharpSwap",
+  "Price",
+  "EdgeLoss",
+  "PathFibers",
+  "UniformThreshold",
+  "LongCycles",
+  "PartSizes",
+  "PolygonLower",
+  "PolygonSize",
+  "AllLengths",
+  "PlaneDefs",
+  "ExtensionCount",
+  "PatternDefs",
+  "FoldPattern",
+  "Pencil",
+  "CoreModel",
+  "ModelCount",
+  "PatternFormula",
+  "PlaneCoordinates",
+  "PlanePolygon",
+  "SixStatement",
+  "FanoTour",
+  "SixTower",
+  "SixTwist",
+  "RingCopies",
+  "NoFano",
+  "CycleFormula",
+  "ConjectureSix"
+]

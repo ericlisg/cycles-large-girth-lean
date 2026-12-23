@@ -1,0 +1,36 @@
+name: Lean
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+          build-args: "--wfail"
+      - name: Reject placeholders and extra-logical declarations
+        run: |
+          if grep -RInE '^[[:space:]]*(axiom|unsafe|opaque)[[:space:]]|(^|[^[:alnum:]_])(sorry|admit|native_decide|implemented_by)([^[:alnum:]_]|$)|debug[.]skipKernelTC' --include='*.lean' lean; then
+            echo 'Forbidden declaration found.' >&2
+            exit 1
+          fi
+      - name: Audit the axioms of the headline theorems
+        run: lake env lean -DwarningAsError=true checks/AxiomAudit.lean
+      - name: Check the documentation against the Lean sources
+        run: python3 scripts/check-docs.py
+      - name: Replay every declaration in an empty kernel environment
+        run: |
+          lake env sh checks/run.sh > run.log 2>&1 || { tail -50 run.log; exit 1; }
+          python3 checks/verify_log.py run.log --index rebuilt.md
+          cmp Statements.md rebuilt.md
